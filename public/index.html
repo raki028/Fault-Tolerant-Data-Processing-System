@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fault-Tolerant Data Processor</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f8fb; }
+    h1, h2 { margin-top: 0; }
+    .panel { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    textarea { width: 100%; min-height: 140px; font-family: monospace; margin-bottom: 10px; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; background: #2563eb; color: white; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    label { display: inline-flex; align-items: center; gap: 8px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    pre { background: #f3f4f6; padding: 12px; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Fault-Tolerant Data Processor</h1>
+    <p>Submit a raw event in JSON, toggle failure simulation, and inspect processed or failed records.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Submit Raw Event</h2>
+    <textarea id="rawEvent">{
+  "source": "client_A",
+  "payload": {
+    "metric": "value",
+    "amount": "1200",
+    "timestamp": "2024/01/01"
+  }
+}</textarea>
+    <div>
+      <label><input type="checkbox" id="simulateFailure" /> Simulate failure</label>
+    </div>
+    <div style="margin-top: 10px;">
+      <button id="submitBtn">Submit Event</button>
+      <button id="refreshBtn" style="background: #10b981; margin-left: 10px;">Refresh Data</button>
+    </div>
+    <div id="submitResult" style="margin-top: 12px;"></div>
+  </div>
+
+  <div class="row">
+    <div class="panel">
+      <h2>Processed Events</h2>
+      <pre id="processedView">Loading...</pre>
+    </div>
+    <div class="panel">
+      <h2>Failed / Rejected Events</h2>
+      <pre id="failedView">Loading...</pre>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Aggregated Results</h2>
+    <label>Client ID filter: <input type="text" id="clientFilter" placeholder="client_A" /></label>
+    <label style="margin-left: 16px;">From: <input type="date" id="fromDate" /></label>
+    <label style="margin-left: 16px;">To: <input type="date" id="toDate" /></label>
+    <button id="refreshAgg" style="background: #f59e0b; margin-left: 12px;">Refresh Aggregates</button>
+    <pre id="aggregateView">Loading...</pre>
+  </div>
+
+  <script>
+    const submitBtn = document.getElementById('submitBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshAgg = document.getElementById('refreshAgg');
+    const processedView = document.getElementById('processedView');
+    const failedView = document.getElementById('failedView');
+    const aggregateView = document.getElementById('aggregateView');
+    const submitResult = document.getElementById('submitResult');
+
+    const refreshAll = async () => {
+      await Promise.all([loadProcessed(), loadFailed(), loadAggregates()]);
+    };
+
+    const loadProcessed = async () => {
+      const response = await fetch('/api/events');
+      const data = await response.json();
+      processedView.textContent = JSON.stringify(data.events, null, 2);
+    };
+
+    const loadFailed = async () => {
+      const response = await fetch('/api/failed');
+      const data = await response.json();
+      failedView.textContent = JSON.stringify(data.failed, null, 2);
+    };
+
+    const loadAggregates = async () => {
+      const client_id = document.getElementById('clientFilter').value;
+      const from = document.getElementById('fromDate').value;
+      const to = document.getElementById('toDate').value;
+      const params = new URLSearchParams();
+      if (client_id) params.set('client_id', client_id);
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      const response = await fetch('/api/aggregates?' + params.toString());
+      const data = await response.json();
+      aggregateView.textContent = JSON.stringify(data.aggregates, null, 2);
+    };
+
+    submitBtn.addEventListener('click', async () => {
+      submitResult.textContent = 'Submitting...';
+      let payload;
+      try {
+        payload = JSON.parse(document.getElementById('rawEvent').value);
+      } catch (error) {
+        submitResult.textContent = 'Invalid JSON: ' + error.message;
+        return;
+      }
+      const simulateFailure = document.getElementById('simulateFailure').checked;
+      const query = simulateFailure ? '?simulateFailure=true' : '';
+
+      const response = await fetch('/api/events' + query, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      submitResult.textContent = JSON.stringify(result, null, 2);
+      await refreshAll();
+    });
+
+    refreshBtn.addEventListener('click', refreshAll);
+    refreshAgg.addEventListener('click', loadAggregates);
+
+    refreshAll();
+  </script>
+</body>
+</html>

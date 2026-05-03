@@ -1,0 +1,248 @@
+{
+  "info": {
+    "name": "Fault-Tolerant Data Processor API",
+    "description": "Collection of endpoints for the Carbon Crunch Fault-Tolerant Data Processor",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "health"]
+        },
+        "description": "Check the health status and server information"
+      },
+      "response": []
+    },
+    {
+      "name": "Submit Event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"client_A\",\n  \"payload\": {\n    \"metric\": \"energy_consumption\",\n    \"amount\": \"1200\",\n    \"timestamp\": \"2024/01/01\"\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/events",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "events"]
+        },
+        "description": "Submit a raw event for processing"
+      },
+      "response": []
+    },
+    {
+      "name": "Submit Event with Failure Simulation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"client_B\",\n  \"payload\": {\n    \"metric\": \"carbon_emissions\",\n    \"amount\": \"500\",\n    \"timestamp\": \"2024/01/15\"\n  },\n  \"simulateFailure\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/events",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "events"]
+        },
+        "description": "Submit an event with failure simulation enabled to test error handling"
+      },
+      "response": []
+    },
+    {
+      "name": "Submit Event with Query Parameter",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"client_C\",\n  \"payload\": {\n    \"metric\": \"waste_reduction\",\n    \"amount\": \"750\",\n    \"timestamp\": \"2024/02/01\"\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/events?simulateFailure=true",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "events"],
+          "query": [
+            {
+              "key": "simulateFailure",
+              "value": "true"
+            }
+          ]
+        },
+        "description": "Submit an event with simulateFailure as query parameter"
+      },
+      "response": []
+    },
+    {
+      "name": "List Processed Events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/events",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "events"]
+        },
+        "description": "Retrieve all successfully processed events"
+      },
+      "response": []
+    },
+    {
+      "name": "List Failed Events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/failed",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "failed"]
+        },
+        "description": "Retrieve all failed or rejected events"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Aggregates - All Data",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/aggregates",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "aggregates"]
+        },
+        "description": "Retrieve aggregated results for all processed events"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Aggregates - By Client",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/aggregates?client_id=client_A",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "aggregates"],
+          "query": [
+            {
+              "key": "client_id",
+              "value": "client_A"
+            }
+          ]
+        },
+        "description": "Retrieve aggregated results filtered by client ID"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Aggregates - By Date Range",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/aggregates?from=2024-01-01&to=2024-12-31",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "aggregates"],
+          "query": [
+            {
+              "key": "from",
+              "value": "2024-01-01"
+            },
+            {
+              "key": "to",
+              "value": "2024-12-31"
+            }
+          ]
+        },
+        "description": "Retrieve aggregated results filtered by date range"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Aggregates - By Client and Date",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/aggregates?client_id=client_A&from=2024-01-01&to=2024-12-31",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "aggregates"],
+          "query": [
+            {
+              "key": "client_id",
+              "value": "client_A"
+            },
+            {
+              "key": "from",
+              "value": "2024-01-01"
+            },
+            {
+              "key": "to",
+              "value": "2024-12-31"
+            }
+          ]
+        },
+        "description": "Retrieve aggregated results with all filters applied"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Configuration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/config",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "config"]
+        },
+        "description": "Retrieve API configuration and required fields"
+      },
+      "response": []
+    }
+  ]
+}
